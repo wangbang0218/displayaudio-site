@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>技术支持与常见问题 — DisplayAudio for macOS</title>
+  <meta name="description" content="DisplayAudio 快速上手指南、系统音频权限设置、多显示器记忆配置、Zero-Mic 驱动增强版免费升级说明与技术支持联系方式。">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d10'/%3E%3Crect x='5' y='6.5' width='22' height='14.5' rx='2.8' stroke='%2330d158' stroke-width='2.1' fill='none'/%3E%3Cline x1='12' y1='11.5' x2='12' y2='16' stroke='%235ac8fa' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='16' y1='9.8' x2='16' y2='17.7' stroke='%2330d158' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='20' y1='11.5' x2='20' y2='16' stroke='%235ac8fa' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14 21.5h4l1 3.5h-6z' fill='%2330d158'/%3E%3Cline x1='11' y1='25.2' x2='21' y2='25.2' stroke='%2330d158' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="support">
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <div class="brand-wrap">
+        <a href="./index.html" class="brand-link" aria-label="DisplayAudio Home">
+          <span class="brand-icon-box" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 22 20" fill="none">
+              <rect x="2.2" y="2.5" width="17.6" height="11.4" rx="2.2" stroke="currentColor" stroke-width="1.65"></rect>
+              <line x1="8" y1="6.8" x2="8" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+              <line x1="11" y1="5.4" x2="11" y2="11" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"></line>
+              <line x1="14" y1="6.8" x2="14" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+              <path d="M9.6 14.2H12.4L13.2 17H8.8L9.6 14.2Z" fill="currentColor"></path>
+              <line x1="7.2" y1="17.2" x2="14.8" y2="17.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"></line>
+            </svg>
+          </span>
+          <span>DisplayAudio</span>
+        </a>
+        <span class="brand-version" style="cursor:default;">v2.2</span>
+      </div>
+
+      <div class="nav-cluster">
+        <nav class="nav-links" id="primary-nav-links" aria-label="Primary Navigation">
+          <a href="./index.html#features" data-i18n="nav_features">核心功能</a>
+          <a href="./index.html#comparison" data-i18n="nav_compare">方案对比</a>
+          <a href="./index.html#editions" data-i18n="nav_editions">下载</a>
+          <a href="./support.html" aria-current="page" data-i18n="nav_support">支持</a>
+          <a href="./privacy.html" data-i18n="nav_privacy">隐私</a>
+        </nav>
+
+        <span class="nav-sep" aria-hidden="true"></span>
+
+        <div class="nav-actions">
+          <button type="button" class="lang-chip" id="lang-toggle-btn" data-i18n="nav_lang_label" data-i18n-aria="nav_lang_aria" aria-label="Switch language to English">EN</button>
+          <button type="button" class="icon-chip" id="theme-toggle-btn" data-i18n-aria="nav_theme_aria" aria-label="切换深色或浅色外观">
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"></path>
+            </svg>
+            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none;">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+            </svg>
+          </button>
+          <a href="https://apps.apple.com/app/displayaudio/id0000000000" class="nav-store-btn" data-appstore-link="true" data-appstore-id="id0000000000">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3Z"></path>
+            </svg>
+            <span data-i18n="nav_store_short">Mac App Store</span>
+          </a>
+          <button type="button" class="icon-chip mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="sec-kicker" data-i18n="sup_kicker">SUPPORT &amp; FAQ</span>
+        <h1 data-i18n="sup_title">技术支持与常见问题</h1>
+        <p data-i18n="sup_desc">三步完成外接显示器音量接管。如遇特殊拓展坞或 KVM 硬件环境，欢迎随时联系我们。</p>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="sup_qs_kicker">01 · 快速上手</span>
+          <h2 class="sec-title" data-i18n="sup_qs_title">三步完成配置</h2>
+          <p class="sec-aside" data-i18n="sup_qs_desc">适用于 macOS 14.2 Sonoma / macOS 15 Sequoia 及更高版本。</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3 data-i18n="sup_step1_title">开启系统音频权限</h3>
+            <p data-i18n="sup_step1_body">首次启动 App Store 版时，前往「系统设置 → 隐私与安全性 → 录屏与系统录音」，在底部「仅系统音频录音」中开启 DisplayAudio。仅用于内存实时缩放音量，不捕获画面或麦克风。（Zero-Mic 版无需此步）</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3 data-i18n="sup_step2_title">勾选目标显示器</h3>
+            <p data-i18n="sup_step2_body">接上显示器或电视后，点击菜单栏声波屏图标确认已勾选外接屏，并保持「接入时自动接管音频」开启。每台屏幕按硬件 UID 独立记忆专属音量。</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3 data-i18n="sup_step3_title">操控与快捷键</h3>
+            <ul>
+              <li data-i18n-html="sup_step3_li1"><strong>快捷键</strong>：免权限支持 <kbd>⌥</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> 与 <kbd>⌥</kbd>+<kbd>M</kbd>，也可在设置开启 <kbd>F10</kbd>–<kbd>F12</kbd> 音量键。</li>
+              <li data-i18n-html="sup_step3_li2"><strong>图标滚轮</strong>：鼠标悬停在菜单栏图标上直接滚动滚轮即可调音。</li>
+              <li data-i18n-html="sup_step3_li3"><strong>多屏切换</strong>：办公室与家里多台屏幕自动识别恢复。</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" aria-hidden="true">
+
+    <section class="section-block" id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="sup_faq_kicker">02 · FAQ</span>
+          <h2 class="sec-title" data-i18n="sup_faq_title">常见问题解答</h2>
+          <p class="sec-aside" data-i18n="sup_faq_aside">涵盖 Zero-Mic 无紫点迁移、多机购买恢复、双主机切换与卸载清理。</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span data-i18n="faq1_q">为什么 App Store 版接管时菜单栏有紫点？如何免费切换至 Zero-Mic 无紫点版？</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n-html="faq1_a1">因 Mac App Store 沙盒不允许安装底层 HAL 驱动，标准版调用官方 CoreAudio Process Tap 接口缩放音量，macOS 会统一显示系统音频紫点。</p>
+              <p data-i18n-html="faq1_a2">若希望<strong>彻底消除菜单栏紫点/橙点</strong>，所有已购用户均可免费安装经 Apple 公证的 <strong>Zero-Mic 驱动增强版</strong>：</p>
+              <p data-i18n-html="faq1_a3">1. 先从 Mac App Store 下载并启动一次正版 DisplayAudio；<br>2. 下载安装 <a href="./downloads/DisplayAudio-ZeroMic-Installer.pkg" data-zeromic-pkg="true" style="color:var(--cyan);text-decoration:underline;">DisplayAudio-ZeroMic-Installer.pkg</a>；<br>3. 启动后自动在本机离线校验购买凭证并继承全部音量配置。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq2_q">更换新 Mac 或重装系统后如何恢复购买？</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="faq2_a1">DisplayAudio 为一次买断制，永久绑定于您的 Apple ID。</p>
+              <p data-i18n-html="faq2_a2">在新 Mac 登录同一 Apple ID 从 Mac App Store「已购项目」重新下载即可；若使用 Zero-Mic 增强版，同样先打开一次 App Store 版生成本地签名收据，再安装增强包即可自动解锁。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq3_q">Mac + Windows 双主机共用显示器时如何避免爆音与空播？</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n="faq3_a1">DisplayAudio 实时监听 CoreAudio 设备存活与热插拔状态：</p>
+              <p data-i18n-html="faq3_a2">1. 信号源切回 Mac 时，先执行 <code>50ms</code> 静音预热 + <code>150ms</code> 柔和淡入，再恢复专属记忆音量；<br>2. 信号源切去 Windows 或拔线时，毫秒级挂起转发（0% CPU）并自动回退至 MacBook 扬声器或已连接的蓝牙耳机。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq4_q">如何导出音频设备诊断日志？</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n-html="faq4_a1">可在「偏好设置 → 关于与支持」点击<strong>「复制诊断报告」</strong>，或在终端运行以下命令生成诊断文件（仅含设备名称与路由状态，不含任何音频内容）：</p>
+              <div class="code-snippet-wrap">
+                <pre class="code-snippet" id="cmd-diag">{ sw_vers; echo "--- Audio Hardware ---"; system_profiler SPAudioDataType; echo "--- DisplayAudio Log ---"; log show --predicate 'subsystem BEGINSWITH "com.displayaudio"' --last 30m --info 2&gt;/dev/null; } &gt; ~/Desktop/DisplayAudio-Diagnostics.txt</pre>
+                <button type="button" class="copy-cmd-btn" data-copy-target="cmd-diag" data-i18n="copy_btn">复制</button>
+              </div>
+              <p data-i18n-html="faq4_a2">将生成的 <code>DisplayAudio-Diagnostics.txt</code> 发送至支持邮箱即可。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq5_q">如何彻底卸载应用或移除虚拟驱动？</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              <p data-i18n-html="faq5_a1">• <strong>App Store 标准版</strong>：退出应用后将 <code>DisplayAudio.app</code> 拖入废纸篓即可，无任何驱动残留。</p>
+              <p data-i18n-html="faq5_a2">• <strong>Zero-Mic 增强版</strong>：在终端执行以下命令即可移除驱动并平滑重启音频服务：</p>
+              <div class="code-snippet-wrap">
+                <pre class="code-snippet" id="cmd-uninstall">killall DisplayAudioDirect DisplayAudio 2&gt;/dev/null; sudo rm -rf "/Applications/DisplayAudio Zero-Mic.app" /Library/Audio/Plug-Ins/HAL/DisplayAudio.driver &amp;&amp; sudo killall coreaudiod</pre>
+                <button type="button" class="copy-cmd-btn" data-copy-target="cmd-uninstall" data-i18n="copy_btn">复制</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:0;">
+      <div class="container">
+        <div class="support-contact-card">
+          <div style="max-width:500px;">
+            <h2 style="margin:0 0 8px;font-size:21px;" data-i18n="sup_contact_title">联系工程团队</h2>
+            <p style="margin:0;color:var(--soft);font-size:14.5px;" data-i18n="sup_contact_desc">特殊型号显示器/拓展坞适配反馈或问题排查，我们通常在 24 小时（工作日）内回复。</p>
+          </div>
+          <a href="mailto:support@roamix.cn" class="email-pill-link">support@roamix.cn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand-col">
+          <a href="./index.html" class="brand-link">
+            <span class="brand-icon-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 22 20" fill="none">
+                <rect x="2.2" y="2.5" width="17.6" height="11.4" rx="2.2" stroke="currentColor" stroke-width="1.65"></rect>
+                <line x1="8" y1="6.8" x2="8" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+                <line x1="11" y1="5.4" x2="11" y2="11" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"></line>
+                <line x1="14" y1="6.8" x2="14" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+                <path d="M9.6 14.2H12.4L13.2 17H8.8L9.6 14.2Z" fill="currentColor"></path>
+                <line x1="7.2" y1="17.2" x2="14.8" y2="17.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"></line>
+              </svg>
+            </span>
+            <span>DisplayAudio</span>
+          </a>
+          <p data-i18n="footer_tagline">专为 macOS 外接显示器与双主机桌面打造的原生级音量控制与防爆音自动切换工具。</p>
+        </div>
+
+        <div class="footer-nav-cols">
+          <div class="footer-col">
+            <h4 data-i18n="footer_col_product">产品</h4>
+            <ul>
+              <li><a href="https://apps.apple.com/app/displayaudio/id0000000000" data-appstore-link="true" data-appstore-id="id0000000000" data-i18n="footer_link_mas">Mac App Store</a></li>
+              <li><a href="./index.html#editions" data-i18n="footer_link_editions">Zero-Mic 增强包</a></li>
+              <li><a href="./index.html#comparison" data-i18n="footer_link_features">方案对比</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer_col_legal">支持</h4>
+            <ul>
+              <li><a href="./support.html" data-i18n="footer_link_support">技术支持与 FAQ</a></li>
+              <li><a href="./privacy.html" data-i18n="footer_link_privacy">隐私政策</a></li>
+              <li><a href="mailto:support@roamix.cn" class="mono">support@roamix.cn</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-legal-meta">
+          <span data-i18n="footer_copyright">© 2026 Hangzhou Suiyouxiang Technology Co., Ltd. 杭州随游想科技有限公司</span>
+          <a href="https://beian.miit.gov.cn" rel="noopener" target="_blank" class="footer-icp">浙ICP备2026006453号-1</a>
+        </div>
+        <span data-i18n="footer_apple_note">Mac、macOS 与 Mac App Store 是 Apple Inc. 的注册商标。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./i18n.js"></script>
+</body>
+</html>

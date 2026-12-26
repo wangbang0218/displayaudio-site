@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DisplayAudio — macOS 外接显示器音量控制与双主机自动切换</title>
+  <meta name="description" content="告别 macOS 外接 HDMI / DP / Type-C 显示器与电视时的音量键禁用符号与 100% 满音量爆音。纯数字感知曲线调音、双主机信号源自动接管、50ms+150ms 物理级防爆音。">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d10'/%3E%3Crect x='5' y='6.5' width='22' height='14.5' rx='2.8' stroke='%2330d158' stroke-width='2.1' fill='none'/%3E%3Cline x1='12' y1='11.5' x2='12' y2='16' stroke='%235ac8fa' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='16' y1='9.8' x2='16' y2='17.7' stroke='%2330d158' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='20' y1='11.5' x2='20' y2='16' stroke='%235ac8fa' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14 21.5h4l1 3.5h-6z' fill='%2330d158'/%3E%3Cline x1='11' y1='25.2' x2='21' y2='25.2' stroke='%2330d158' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="index" class="intro-prep">
+
+  <!-- ========================================================================
+       Full-Screen 100vw × 100vh Cinematic Opening Choreography
+       "巨幕音流跃迁 · Full-Screen Acoustic Symphony" (Direction A Evolved)
+       Pure GPU Compositor (transform + opacity + pathLength="1" SVG),
+       unmounts via display:none at t=2.68s for 0% idle overhead & 120fps scroll
+       ======================================================================== -->
+  <div class="intro-overlay" id="intro-overlay" aria-hidden="true">
+    <div class="fs-soundstage">
+
+      <!-- 1. Full-Screen Ambient Acoustic Light Shift (GPU opacity cross-fade) -->
+      <div class="fs-aura fs-aura-source"></div>
+      <div class="fs-aura fs-aura-target"></div>
+
+      <!-- 2. Top Status & Telemetry Pill across the Full-Screen Stage -->
+      <div class="fs-top-banner">
+        <div class="fs-banner-track">
+          <span class="fs-phase-txt is-p1" data-i18n="intro_p1">● MacBook 音频播放中 · 检测到 4K 外接显示器接入...</span>
+          <span class="fs-phase-txt is-p2" data-i18n="intro_p2">⚡ CoreAudio 音流跃迁 · 50ms 静音预热 + 150ms 防爆音消峰...</span>
+          <span class="fs-phase-txt is-p3" data-i18n="intro_p3">✓ 已接管 4K Studio Display · 原生音量键解锁 · 38% (-18.5 dB)</span>
+        </div>
+      </div>
+
+      <!-- 3. Full-Viewport 1440×900 Braided Multi-Ribbon Acoustic Bridge & Horizon Wave -->
+      <svg class="fs-bridge-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="fsRibbonMain" x1="220" y1="480" x2="1140" y2="450" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#5ac8fa"></stop>
+            <stop offset="0.48" stop-color="#f3c969"></stop>
+            <stop offset="1" stop-color="#30d158"></stop>
+          </linearGradient>
+          <linearGradient id="fsRibbonSub" x1="220" y1="480" x2="1140" y2="450" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#38bdf8" stop-opacity="0.75"></stop>
+            <stop offset="0.5" stop-color="#5ac8fa" stop-opacity="0.9"></stop>
+            <stop offset="1" stop-color="#30d158" stop-opacity="0.85"></stop>
+          </linearGradient>
+          <linearGradient id="fsHorizonGrad" x1="0" y1="670" x2="1440" y2="670" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#5ac8fa" stop-opacity="0"></stop>
+            <stop offset="0.22" stop-color="#f2644e" stop-opacity="0.75"></stop>
+            <stop offset="0.52" stop-color="#5ac8fa" stop-opacity="0.85"></stop>
+            <stop offset="0.82" stop-color="#30d158" stop-opacity="0.9"></stop>
+            <stop offset="1" stop-color="#30d158" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Full-Width Zero-dB Acoustic Horizon Baseline -->
+        <line class="fs-horizon-line" x1="0" y1="670" x2="1440" y2="670" stroke="rgba(238,235,226,0.12)" stroke-dasharray="4 6" stroke-width="1"></line>
+
+        <!-- Full-Width Bottom Acoustic Wavefront: Taming 100% Transient -> Smooth Stereo Sine -->
+        <path class="fs-horizon-wave" pathLength="1"
+              d="M 0 670 L 210 670 L 246 610 L 274 730 L 302 596 L 330 742 L 358 622 L 388 712 C 450 670, 500 670, 570 670 C 640 618, 700 722, 770 670 C 840 614, 900 726, 970 670 C 1040 626, 1100 714, 1170 670 C 1240 642, 1300 698, 1370 670 L 1440 670"
+              stroke="url(#fsHorizonGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+
+        <!-- 5 Braided Full-Screen Parabolic Acoustic Ribbons -->
+        <path class="fs-arc-strand s-outer-hi" pathLength="1"
+              d="M 260 440 C 450 48, 860 42, 1060 385"
+              stroke="url(#fsRibbonSub)" stroke-width="1.4" stroke-linecap="round"></path>
+
+        <path class="fs-arc-strand s-harmonic-1" pathLength="1"
+              d="M 260 440 C 470 102, 850 96, 1060 385"
+              stroke="url(#fsRibbonMain)" stroke-width="2.1" stroke-linecap="round"></path>
+
+        <path class="fs-arc-strand s-carrier" pathLength="1"
+              d="M 260 440 C 495 154, 845 148, 1060 385"
+              stroke="url(#fsRibbonMain)" stroke-width="3.8" stroke-linecap="round"></path>
+
+        <path class="fs-arc-strand s-harmonic-2" pathLength="1"
+              d="M 260 440 C 520 212, 835 204, 1060 385"
+              stroke="url(#fsRibbonSub)" stroke-width="1.9" stroke-linecap="round"></path>
+
+        <path class="fs-arc-strand s-subbass" pathLength="1"
+              d="M 260 440 C 548 272, 825 262, 1060 385"
+              stroke="#5ac8fa" stroke-opacity="0.5" stroke-width="1.3" stroke-dasharray="0.02 0.015" stroke-linecap="round"></path>
+
+        <!-- 3 High-Velocity Luminous Audio Wave-Packet Comets -->
+        <path class="fs-arc-comet c-1" pathLength="1"
+              d="M 260 440 C 495 154, 845 148, 1060 385"
+              stroke="#ffffff" stroke-width="4.6" stroke-linecap="round"></path>
+        <path class="fs-arc-comet c-2" pathLength="1"
+              d="M 260 440 C 450 48, 860 42, 1060 385"
+              stroke="#5ac8fa" stroke-width="3.2" stroke-linecap="round"></path>
+        <path class="fs-arc-comet c-3" pathLength="1"
+              d="M 260 440 C 520 212, 835 204, 1060 385"
+              stroke="#30d158" stroke-width="3.2" stroke-linecap="round"></path>
+      </svg>
+
+      <!-- 4. Left Wing: Monumental Source Cluster (MacBook Pro + Dual-Host Standby Card) -->
+      <div class="fs-wing fs-wing-left">
+        <!-- Source Acoustic Pulse Rings -->
+        <span class="fs-src-ripple sr-1"></span>
+        <span class="fs-src-ripple sr-2"></span>
+
+        <!-- Secondary Dual-Host Card behind MacBook -->
+        <div class="fs-kvm-ghost">
+          <span class="fs-dot-amber"></span>
+          <span>Windows · HDMI Standby</span>
+        </div>
+
+        <!-- Large MacBook Pro Hardware Silhouette -->
+        <div class="fs-mac-screen">
+          <div class="fs-mac-inner">
+            <div class="fs-mac-topbar">
+              <span class="fs-mac-title"><i class="fs-dot-cyan"></i>MacBook Pro</span>
+              <span class="mono" style="opacity:0.65;">48 kHz</span>
+            </div>
+            <div class="fs-mac-eq">
+              <span class="fs-src-bar" style="--i:0; --amp:0.42"></span>
+              <span class="fs-src-bar" style="--i:1; --amp:0.68"></span>
+              <span class="fs-src-bar" style="--i:2; --amp:0.92"></span>
+              <span class="fs-src-bar" style="--i:3; --amp:0.74"></span>
+              <span class="fs-src-bar" style="--i:4; --amp:1.00"></span>
+              <span class="fs-src-bar" style="--i:5; --amp:0.84"></span>
+              <span class="fs-src-bar" style="--i:6; --amp:0.96"></span>
+              <span class="fs-src-bar" style="--i:7; --amp:0.66"></span>
+              <span class="fs-src-bar" style="--i:8; --amp:0.88"></span>
+              <span class="fs-src-bar" style="--i:9; --amp:0.58"></span>
+              <span class="fs-src-bar" style="--i:10; --amp:0.38"></span>
+            </div>
+            <div class="fs-mac-sub">Routing → USB-C / DP</div>
+          </div>
+        </div>
+        <div class="fs-mac-deck"></div>
+      </div>
+
+      <!-- 5. Right Wing: Monumental 4K Studio Display + Full-Screen Shockwave Ripples -->
+      <div class="fs-wing fs-wing-right">
+        <!-- 3 Giant 780px Full-Screen Concentric Acoustic Ripples on Impact -->
+        <span class="fs-impact-wave iw-1"></span>
+        <span class="fs-impact-wave iw-2"></span>
+        <span class="fs-impact-wave iw-3"></span>
+
+        <!-- Anti-Pop 50ms + 150ms Containment Shield Rim -->
+        <div class="fs-display-monolith">
+          <span class="fs-antipop-shield"></span>
+          <span class="fs-emerald-border"></span>
+
+          <!-- Display Top Menu Bar -->
+          <div class="fs-disp-menubar">
+            <span class="fs-disp-name"> 4K Studio Display</span>
+            <div class="fs-disp-badges">
+              <span class="fs-badge-locked">🚫 100% LOCKED</span>
+              <span class="fs-badge-unlocked">● 38% · -18.5 dB</span>
+            </div>
+          </div>
+
+          <!-- 19-Bar Panoramic Wide-Stereo Harmonic Spectrum -->
+          <div class="fs-disp-spectrum">
+            <span class="fs-dst-bar" style="--d:9; --pk:0.24"></span>
+            <span class="fs-dst-bar" style="--d:8; --pk:0.34"></span>
+            <span class="fs-dst-bar" style="--d:7; --pk:0.46"></span>
+            <span class="fs-dst-bar" style="--d:6; --pk:0.58"></span>
+            <span class="fs-dst-bar" style="--d:5; --pk:0.70"></span>
+            <span class="fs-dst-bar" style="--d:4; --pk:0.82"></span>
+            <span class="fs-dst-bar" style="--d:3; --pk:0.90"></span>
+            <span class="fs-dst-bar" style="--d:2; --pk:0.76"></span>
+            <span class="fs-dst-bar" style="--d:1; --pk:0.95"></span>
+            <span class="fs-dst-bar" style="--d:0; --pk:1.00"></span>
+            <span class="fs-dst-bar" style="--d:1; --pk:0.93"></span>
+            <span class="fs-dst-bar" style="--d:2; --pk:0.78"></span>
+            <span class="fs-dst-bar" style="--d:3; --pk:0.88"></span>
+            <span class="fs-dst-bar" style="--d:4; --pk:0.80"></span>
+            <span class="fs-dst-bar" style="--d:5; --pk:0.68"></span>
+            <span class="fs-dst-bar" style="--d:6; --pk:0.56"></span>
+            <span class="fs-dst-bar" style="--d:7; --pk:0.44"></span>
+            <span class="fs-dst-bar" style="--d:8; --pk:0.32"></span>
+            <span class="fs-dst-bar" style="--d:9; --pk:0.22"></span>
+          </div>
+
+          <!-- Native macOS Volume HUD with 16 Chiclets Unlocking Live -->
+          <div class="fs-disp-hud">
+            <div class="fs-hud-head">
+              <span class="fs-hud-spk-lock">🔇 Volume Keys Disabled</span>
+              <span class="fs-hud-spk-ok">🔊 F10–F12 · Anti-Pop 50+150ms</span>
+            </div>
+            <div class="fs-hud-chiclets">
+              <span class="fs-chic is-on" style="--c:0"></span>
+              <span class="fs-chic is-on" style="--c:1"></span>
+              <span class="fs-chic is-on" style="--c:2"></span>
+              <span class="fs-chic is-on" style="--c:3"></span>
+              <span class="fs-chic is-on" style="--c:4"></span>
+              <span class="fs-chic is-on" style="--c:5"></span>
+              <span class="fs-chic"></span><span class="fs-chic"></span>
+              <span class="fs-chic"></span><span class="fs-chic"></span>
+              <span class="fs-chic"></span><span class="fs-chic"></span>
+              <span class="fs-chic"></span><span class="fs-chic"></span>
+              <span class="fs-chic"></span><span class="fs-chic"></span>
+            </div>
+          </div>
+        </div>
+        <div class="fs-disp-neck"></div>
+        <div class="fs-disp-foot"></div>
+      </div>
+
+      <!-- Bottom Calibration Readout -->
+      <div class="fs-bottom-hint">
+        <span class="mono">COREAUDIO 32-BIT FLOAT · USB-C / DP / HDMI · AUTO-SWITCH</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <div class="brand-wrap">
+        <a href="./index.html" class="brand-link" aria-label="DisplayAudio Home">
+          <span class="brand-icon-box" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 22 20" fill="none">
+              <rect x="2.2" y="2.5" width="17.6" height="11.4" rx="2.2" stroke="currentColor" stroke-width="1.65"></rect>
+              <line x1="8" y1="6.8" x2="8" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+              <line x1="11" y1="5.4" x2="11" y2="11" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"></line>
+              <line x1="14" y1="6.8" x2="14" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+              <path d="M9.6 14.2H12.4L13.2 17H8.8L9.6 14.2Z" fill="currentColor"></path>
+              <line x1="7.2" y1="17.2" x2="14.8" y2="17.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"></line>
+            </svg>
+          </span>
+          <span>DisplayAudio</span>
+        </a>
+        <button type="button" class="brand-version" id="replay-intro-btn" data-i18n="nav_replay_btn" title="点击重播全屏开场动画">v2.2 · ↻ 重播动画</button>
+      </div>
+
+      <div class="nav-cluster">
+        <nav class="nav-links" id="primary-nav-links" aria-label="Primary Navigation">
+          <a href="#features" data-i18n="nav_features">核心功能</a>
+          <a href="#comparison" data-i18n="nav_compare">方案对比</a>
+          <a href="#editions" data-i18n="nav_editions">下载</a>
+          <a href="./support.html" data-i18n="nav_support">支持</a>
+          <a href="./privacy.html" data-i18n="nav_privacy">隐私</a>
+        </nav>
+
+        <span class="nav-sep" aria-hidden="true"></span>
+
+        <div class="nav-actions">
+          <button type="button" class="lang-chip" id="lang-toggle-btn" data-i18n="nav_lang_label" data-i18n-aria="nav_lang_aria" aria-label="Switch language to English">EN</button>
+
+          <button type="button" class="icon-chip" id="theme-toggle-btn" data-i18n-aria="nav_theme_aria" aria-label="切换深色或浅色外观">
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55"></path>
+            </svg>
+            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none;">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+            </svg>
+          </button>
+
+          <a href="https://apps.apple.com/app/displayaudio/id0000000000"
+             class="nav-store-btn"
+             data-appstore-link="true"
+             data-appstore-id="id0000000000">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3Z"></path>
+            </svg>
+            <span data-i18n="nav_store_short">Mac App Store</span>
+          </a>
+
+          <button type="button" class="icon-chip mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Clean Hero + Interactive macOS Monitor Stage -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-header">
+          <div class="hero-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span data-i18n="hero_kicker">macOS 14.2+ · Apple Silicon &amp; Intel · 国区首发 ¥1 / Global $2.99 买断</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero_title">让外接显示器，找回原生音量键</h1>
+
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            告别 HDMI / DP / USB-C 外接屏音量键置灰 🚫 与 100% 满音炸耳。不依赖易失效的 DDC 硬件协议，为每一台显示器提供丝滑原生调音、50ms+150ms 防爆音淡入与双主机信号源自动接管。
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="https://apps.apple.com/app/displayaudio/id0000000000"
+               class="btn-pill-ink"
+               data-appstore-link="true"
+               data-appstore-id="id0000000000">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3Z"></path>
+              </svg>
+              <span data-i18n="hero_cta_mas">前往 Mac App Store 下载</span>
+            </a>
+
+            <a href="#editions" class="btn-pill-line" data-i18n="hero_secondary_cta">双版本与免费 Zero-Mic 增强包</a>
+          </div>
+        </div>
+
+        <!-- Lightweight On-Demand Interactive macOS Simulator -->
+        <div class="simulator-stage" aria-label="Interactive DisplayAudio macOS Simulator">
+          <div class="sim-mode-bar">
+            <div class="sim-segmented" role="group" aria-label="DisplayAudio Mode Toggle">
+              <button type="button" class="sim-seg-btn is-active" data-sim-mode="on" aria-pressed="true">
+                <span>●</span>
+                <span data-i18n="sim_mode_on">已开启 DisplayAudio</span>
+              </button>
+              <button type="button" class="sim-seg-btn" data-sim-mode="off" aria-pressed="false">
+                <span>🚫</span>
+                <span data-i18n="sim_mode_off">未开启（macOS 默认 🚫）</span>
+              </button>
+            </div>
+
+            <div class="sim-kvm-controls">
+              <span class="sim-kvm-label" data-i18n="sim_kvm_title">切换场景：</span>
+              <button type="button" class="sim-kvm-btn is-selected" data-sim-src="usb" data-i18n="sim_src_usb">4K 显示器 (USB-C)</button>
+              <button type="button" class="sim-kvm-btn" data-sim-src="hdmi" data-i18n="sim_src_hdmi">客厅电视 (HDMI)</button>
+              <button type="button" class="sim-kvm-btn" data-sim-src="win" data-i18n="sim_src_win">切去 Windows → 自动回退</button>
+            </div>
+          </div>
+
+          <div class="monitor-frame" id="sim-monitor-frame">
+            <div class="monitor-screen">
+              <div class="macos-menubar">
+                <div class="menubar-left">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3Z"></path>
+                  </svg>
+                  <span class="menubar-app-name" data-i18n="sim_menubar_finder">访达</span>
+                  <span class="menubar-dim" data-i18n="sim_menubar_file">文件</span>
+                  <span class="menubar-dim" data-i18n="sim_menubar_edit">编辑</span>
+                  <span class="menubar-dim" data-i18n="sim_menubar_view">显示</span>
+                </div>
+
+                <div class="menubar-right">
+                  <button type="button" class="menubar-da-trigger" id="sim-menubar-trigger" title="悬停滚动滚轮或点击静音">
+                    <svg width="16" height="14" viewBox="0 0 19 16" fill="none" aria-hidden="true">
+                      <rect x="2" y="2" width="15" height="9.6" rx="1.7" stroke="currentColor" stroke-width="1.35"></rect>
+                      <line id="sim-mb-bar1" x1="7" y1="5.4" x2="7" y2="8.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></line>
+                      <line id="sim-mb-bar2" x1="9.5" y1="4.4" x2="9.5" y2="9.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></line>
+                      <line id="sim-mb-bar3" x1="12" y1="5.4" x2="12" y2="8.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></line>
+                      <path d="M8.5 11.8H10.5L11.2 14H7.8L8.5 11.8Z" fill="currentColor"></path>
+                      <line x1="6.4" y1="14.1" x2="12.6" y2="14.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></line>
+                      <line id="sim-mb-slash" x1="2.2" y1="13.8" x2="16.8" y2="1.8" stroke="#f2644e" stroke-width="1.6" stroke-linecap="round" style="display:none;"></line>
+                    </svg>
+                    <span id="sim-menubar-pct">38%</span>
+                  </button>
+                  <span class="mono" style="font-size:11px;opacity:0.75;">09:41</span>
+                </div>
+              </div>
+
+              <div class="desktop-workspace">
+                <div class="acoustic-panel">
+                  <div class="acoustic-panel-head">
+                    <div class="device-route-badge">
+                      <span class="status-led" aria-hidden="true"></span>
+                      <span id="sim-route-text">QSN-CBB 4K Studio (DisplayAudio)</span>
+                    </div>
+                    <span class="gain-db-readout" id="sim-gain-db">-18.5 dB · 38%</span>
+                  </div>
+
+                  <div class="waveform-stage" id="sim-waveform-stage" aria-hidden="true"></div>
+
+                  <div class="acoustic-telemetry-row">
+                    <span id="sim-telemetry-desc">感知响度曲线 (γ=2.2) · 32-bit 浮点增益</span>
+                    <span class="fade-toast" id="sim-fade-toast">50ms 静音预热 + 150ms 柔和淡入</span>
+                  </div>
+                </div>
+
+                <div class="da-menu-popover">
+                  <div class="da-menu-status" id="sim-menu-status">🟢 输出: QSN-CBB 4K</div>
+                  <div class="da-slider-row">
+                    <button type="button" class="da-mute-btn" id="sim-mute-btn" aria-label="Mute or Unmute">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M5 9v6h4l5 5V4L9 9H5zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"></path>
+                      </svg>
+                    </button>
+                    <input type="range" class="da-volume-slider" id="sim-volume-slider" min="0" max="100" value="38" aria-label="DisplayAudio Volume Slider">
+                    <span class="da-vol-pct" id="sim-vol-pct">38%</span>
+                  </div>
+                  <div class="da-menu-sep"></div>
+                  <div class="da-menu-item">
+                    <span data-i18n="sim_menu_target">目标显示器</span>
+                    <span class="mono" id="sim-target-name" style="color:#5ac8fa;">QSN-CBB 4K</span>
+                  </div>
+                  <div class="da-menu-item">
+                    <span data-i18n="sim_menu_autoswitch">接入时自动接管音频</span>
+                    <span class="da-check">✓</span>
+                  </div>
+                  <div class="da-menu-item">
+                    <span data-i18n="sim_menu_antipop">50ms + 150ms 防爆音淡入</span>
+                    <span class="da-check">✓</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="macos-hud-overlay" id="sim-hud-overlay" aria-live="polite">
+                <div class="hud-icon-wrap" id="sim-hud-icon"></div>
+                <div class="hud-label-caption" id="sim-hud-caption">QSN-CBB 4K Studio</div>
+                <div class="hud-chiclets" id="sim-hud-chiclets"></div>
+                <div class="hud-prohibited-badge">
+                  <span>🚫</span>
+                  <span data-i18n="sim_hud_prohibited">无法调节 HDMI/DP 音量</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="monitor-chin">4K EXTERNAL DISPLAY · HDMI / DP / USB-C</div>
+          </div>
+
+          <div class="keyboard-deck">
+            <div class="keycaps-row" role="group" aria-label="Simulated Mac Media Volume Keys">
+              <button type="button" class="mac-keycap" id="sim-key-f10" aria-label="F10 Mute">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9v6h4l5 5V4L9 9H5z"></path></svg>
+                <span class="keycap-fn">F10</span>
+              </button>
+              <button type="button" class="mac-keycap" id="sim-key-f11" aria-label="F11 Volume Down">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9v6h4l5 5V4L9 9H5zm12.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"></path></svg>
+                <span class="keycap-fn">F11</span>
+              </button>
+              <button type="button" class="mac-keycap" id="sim-key-f12" aria-label="F12 Volume Up">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
+                <span class="keycap-fn">F12</span>
+              </button>
+            </div>
+            <div class="keyboard-hint" data-i18n="sim_kbd_hint">
+              点击 F10 / F11 / F12、拖动滑块或在菜单栏图标上滚动滚轮，体验实时调音与切换。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" aria-hidden="true">
+
+    <!-- Section 1: Concise 2×2 Core Features -->
+    <section class="section-block" id="features">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="feat_kicker">01 · 核心功能</span>
+          <h2 class="sec-title" data-i18n="feat_title">简单四件事，彻底做好</h2>
+          <p class="sec-aside" data-i18n="feat_desc">不堆砌冗余功能，专注解决外接显示器与双主机桌面的音量痛点。</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div>
+              <div class="feat-top">
+                <span class="feat-index">01 · UNIVERSAL</span>
+                <span class="feat-chip is-green">&lt; 3 ms</span>
+              </div>
+              <h3 data-i18n="feat1_title">全接口原生调音，告别 DDC 失灵</h3>
+              <p data-i18n="feat1_desc">
+                采用契合人耳听感的纯数字感知曲线增益，完全不依赖显示器 DDC/CI 硬件指令。100% 兼容所有 HDMI 电视、DP 显示器、Type-C 拓展坞与 KVM；支持 F10–F12、⌥↑/↓ 与菜单栏滚轮直调。
+              </p>
+            </div>
+            <div class="feat-tags">
+              <span class="feat-tag">HDMI / DP / USB-C</span>
+              <span class="feat-tag">F10–F12 &amp; ⌥↑↓</span>
+              <span class="feat-tag" data-i18n="feat1_tag3">菜单栏图标滚轮</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div>
+              <div class="feat-top">
+                <span class="feat-index">02 · DUAL-HOST KVM</span>
+                <span class="feat-chip is-cyan">0% Idle CPU</span>
+              </div>
+              <h3 data-i18n="feat2_title">多显示器与 Mac + Windows 自动切换</h3>
+              <p data-i18n="feat2_desc">
+                显示器从 Windows 切回 Mac 瞬间自动接管音频，并按硬件 UID 恢复该屏幕独立记忆的音量；切走或拔线即刻停止转发并回退至内置扬声器或蓝牙耳机，绝不向黑屏空播。
+              </p>
+            </div>
+            <div class="feat-tags">
+              <span class="feat-tag">Hardware UID</span>
+              <span class="feat-tag" data-i18n="feat2_tag2">多屏独立记忆</span>
+              <span class="feat-tag" data-i18n="feat2_tag3">切走自动回退</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div>
+              <div class="feat-top">
+                <span class="feat-index">03 · ANTI-POP</span>
+                <span class="feat-chip is-green">50ms + 150ms</span>
+              </div>
+              <h3 data-i18n="feat3_title">物理级防爆音柔和淡入</h3>
+              <p data-i18n="feat3_desc">
+                外接屏在唤醒、插拔或切信号源握手瞬间常以 100% 满音量漏音炸耳。引擎内置 50ms 数字静音预热与 150ms 平滑增益淡入曲线，彻底消除突发性高分贝爆音。
+              </p>
+            </div>
+            <div class="feat-tags">
+              <span class="feat-tag" data-i18n="feat3_tag1">50ms 静音预热</span>
+              <span class="feat-tag" data-i18n="feat3_tag2">150ms 平滑淡入</span>
+              <span class="feat-tag">32-bit Float</span>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div>
+              <div class="feat-top">
+                <span class="feat-index">04 · PURE &amp; OFFLINE</span>
+                <span class="feat-chip is-cyan">¥1 / $2.99</span>
+              </div>
+              <h3 data-i18n="feat4_title">一次买断，零网络权限</h3>
+              <p data-i18n="feat4_desc">
+                拒绝工具软件订阅制套路，一次购买永久使用。应用不申请任何网络访问权限，所有音频浮点缩放 100% 在本机内存实时完成，不录音、不落盘、不收集任何数据。
+              </p>
+            </div>
+            <div class="feat-tags">
+              <span class="feat-tag" data-i18n="feat4_tag1">永久买断无内购</span>
+              <span class="feat-tag" data-i18n="feat4_tag2">0 网络权限</span>
+              <span class="feat-tag">~14 MB RAM</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" aria-hidden="true">
+
+    <!-- Section 2: Concise Comparison Table -->
+    <section class="section-block" id="comparison">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker" data-i18n="cmp_kicker">02 · 方案对比</span>
+          <h2 class="sec-title" data-i18n="cmp_title">为什么不依赖传统 DDC？</h2>
+          <p class="sec-aside" data-i18n="cmp_desc">传统工具通过显卡 I²C 总线发送慢速硬件指令，在 Apple Silicon HDMI、电视、拓展坞与 KVM 上极易被阻断。</p>
+        </div>
+
+        <div class="table-scroll-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th data-i18n="cmp_th_dim">对比维度</th>
+                <th class="col-highlight" data-i18n="cmp_th_da">DisplayAudio</th>
+                <th data-i18n="cmp_th_ddc">传统 DDC/CI 工具</th>
+                <th data-i18n="cmp_th_raw">macOS 默认</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="cmp_r1_dim">HDMI 电视 / 拓展坞 / KVM 兼容性</td>
+                <td class="col-highlight"><span class="badge-ok">✓</span><span data-i18n="cmp_r1_da">100% 全兼容（纯 CoreAudio 数字层）</span></td>
+                <td class="col-dim"><span class="badge-warn">△</span><span data-i18n="cmp_r1_ddc">经常失效（常被 HDMI 与拓展坞屏蔽）</span></td>
+                <td class="col-dim"><span class="badge-no">✕</span><span data-i18n="cmp_r1_raw">不支持，弹出 🚫 禁止符号</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmp_r2_dim">按键响应速度与顺滑度</td>
+                <td class="col-highlight"><span class="badge-ok">✓</span><span data-i18n="cmp_r2_da">&lt; 3ms 实时响应，无级丝滑</span></td>
+                <td class="col-dim"><span class="badge-warn">△</span><span data-i18n="cmp_r2_ddc">200–800ms 硬件延迟，连按易卡顿</span></td>
+                <td class="col-dim"><span class="badge-no">✕</span><span data-i18n="cmp_r2_raw">锁死 100% 满音量</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmp_r3_dim">唤醒与插拔瞬间防爆音</td>
+                <td class="col-highlight"><span class="badge-ok">✓</span><span data-i18n="cmp_r3_da">50ms 静音预热 + 150ms 柔和淡入</span></td>
+                <td class="col-dim"><span class="badge-no">✕</span><span data-i18n="cmp_r3_ddc">无缓冲保护，重连仍易 100% 炸耳</span></td>
+                <td class="col-dim"><span class="badge-no">✕</span><span data-i18n="cmp_r3_raw">每次重连直接 100% 输出</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmp_r4_dim">Mac + Windows 双主机切源联动</td>
+                <td class="col-highlight"><span class="badge-ok">✓</span><span data-i18n="cmp_r4_da">切回自动接管，切走自动回退内置/耳机</span></td>
+                <td class="col-dim"><span class="badge-no">✕</span><span data-i18n="cmp_r4_ddc">无音频路由切换与离线回退能力</span></td>
+                <td class="col-dim"><span class="badge-no">✕</span><span data-i18n="cmp_r4_raw">切去 Windows 后仍向黑屏空播</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="cmp_r6_dim">隐私安全与网络权限</td>
+                <td class="col-highlight"><span class="badge-ok">✓</span><span data-i18n="cmp_r6_da">零网络权限，纯内存增益，零数据收集</span></td>
+                <td class="col-dim"><span class="badge-warn">△</span><span data-i18n="cmp_r6_ddc">多数第三方版本含联网更新与统计</span></td>
+                <td class="col-dim"><span class="badge-ok">✓</span><span data-i18n="cmp_r6_raw">系统原生</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider" aria-hidden="true">
+
+    <!-- Section 3: Clean Dual-Edition Download Panel -->
+    <section class="section-block" id="editions">
+      <div class="container">
+        <div class="dl-panel">
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="sec-kicker" data-i18n="ed_kicker">03 · 下载与版本 · macOS 14.2+ Universal</span>
+            <h2 class="sec-title" data-i18n="ed_title">开始使用 DisplayAudio</h2>
+            <p class="sec-aside" data-i18n="ed_desc">唯一官方购买渠道为 Mac App Store。所有已购用户均可免费选用 Zero-Mic 无紫点驱动增强包。</p>
+          </div>
+
+          <div class="editions-grid">
+            <article class="edition-card is-primary">
+              <div>
+                <span class="edition-badge is-green" data-i18n="ed1_badge">推荐首选 · 免驱即用</span>
+                <h3 data-i18n="ed1_title">Mac App Store 标准版</h3>
+                <p class="edition-lead" data-i18n="ed1_lead">无需安装驱动、无需重启音频服务，下载即刻接管所有外接显示器音量。</p>
+                <ul class="edition-list">
+                  <li><span class="badge-ok">✓</span><span data-i18n-html="ed1_li1"><strong>纯沙盒免驱</strong>：遵循 App Sandbox 安全规范，拖入废纸篓即可无残留卸载。</span></li>
+                  <li><span class="badge-ok">✓</span><span data-i18n-html="ed1_li2"><strong>完整功能</strong>：全接口调音、多屏独立记忆、双机自动切换与防爆音淡入。</span></li>
+                  <li><span class="badge-ok">✓</span><span data-i18n-html="ed1_li3"><strong>官方托管</strong>：支持 Apple ID 多台 Mac 同步更新与家庭共享。</span></li>
+                </ul>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="edition-note-box" data-i18n="ed1_note">
+                  注：沙盒版采用 macOS 官方系统音频捕获接口缩放音量，接管期间菜单栏右上角会显示标准系统音频紫点（纯内存运算，零录制零联网）。
+                </div>
+                <a href="https://apps.apple.com/app/displayaudio/id0000000000"
+                   class="mas-badge-btn"
+                   data-appstore-link="true"
+                   data-appstore-id="id0000000000">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3Z"></path>
+                  </svg>
+                  <span data-i18n="ed1_btn">前往 Mac App Store 获取</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="edition-card">
+              <div>
+                <span class="edition-badge is-blue" data-i18n="ed2_badge">App Store 已购用户免费可选</span>
+                <h3 data-i18n="ed2_title">Zero-Mic 驱动增强版</h3>
+                <p class="edition-lead" data-i18n="ed2_lead">针对追求极致纯净菜单栏的用户，提供经 Apple 公证的纯输出虚拟驱动安装包。</p>
+                <ul class="edition-list">
+                  <li><span class="badge-ok" style="color:#5ac8fa;">✓</span><span data-i18n-html="ed2_li1"><strong>零菜单栏紫点/橙点</strong>：自研 0 输入通道纯输出驱动，不注册虚拟麦克风。</span></li>
+                  <li><span class="badge-ok" style="color:#5ac8fa;">✓</span><span data-i18n-html="ed2_li2"><strong>底层原生融合</strong>：无缝联动系统控制中心滑块与原生音量键。</span></li>
+                  <li><span class="badge-ok" style="color:#5ac8fa;">✓</span><span data-i18n-html="ed2_li3"><strong>离线自动解锁</strong>：先运行一次 App Store 正版，安装后即自动离线验签并继承配置。</span></li>
+                </ul>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="edition-note-box" data-i18n="ed2_note">
+                  安装要求：请先从 Mac App Store 购买并启动过正版 DisplayAudio，再安装下方 .pkg 增强包。
+                </div>
+                <a href="./downloads/DisplayAudio-ZeroMic-Installer.pkg"
+                   class="pkg-download-btn"
+                   data-zeromic-pkg="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span data-i18n="ed2_btn">下载 Zero-Mic 增强包 (.pkg)</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand-col">
+          <a href="./index.html" class="brand-link">
+            <span class="brand-icon-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 22 20" fill="none">
+                <rect x="2.2" y="2.5" width="17.6" height="11.4" rx="2.2" stroke="currentColor" stroke-width="1.65"></rect>
+                <line x1="8" y1="6.8" x2="8" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+                <line x1="11" y1="5.4" x2="11" y2="11" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"></line>
+                <line x1="14" y1="6.8" x2="14" y2="9.6" stroke="#5ac8fa" stroke-width="1.65" stroke-linecap="round"></line>
+                <path d="M9.6 14.2H12.4L13.2 17H8.8L9.6 14.2Z" fill="currentColor"></path>
+                <line x1="7.2" y1="17.2" x2="14.8" y2="17.2" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"></line>
+              </svg>
+            </span>
+            <span>DisplayAudio</span>
+          </a>
+          <p data-i18n="footer_tagline">专为 macOS 外接显示器与双主机桌面打造的原生级音量控制与防爆音自动切换工具。</p>
+        </div>
+
+        <div class="footer-nav-cols">
+          <div class="footer-col">
+            <h4 data-i18n="footer_col_product">产品</h4>
+            <ul>
+              <li><a href="https://apps.apple.com/app/displayaudio/id0000000000" data-appstore-link="true" data-appstore-id="id0000000000" data-i18n="footer_link_mas">Mac App Store</a></li>
+              <li><a href="#editions" data-i18n="footer_link_editions">Zero-Mic 增强包</a></li>
+              <li><a href="#comparison" data-i18n="footer_link_features">方案对比</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4 data-i18n="footer_col_legal">支持</h4>
+            <ul>
+              <li><a href="./support.html" data-i18n="footer_link_support">技术支持与 FAQ</a></li>
+              <li><a href="./privacy.html" data-i18n="footer_link_privacy">隐私政策</a></li>
+              <li><a href="mailto:support@roamix.cn" class="mono">support@roamix.cn</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-legal-meta">
+          <span data-i18n="footer_copyright">© 2026 Hangzhou Suiyouxiang Technology Co., Ltd. 杭州随游想科技有限公司</span>
+          <a href="https://beian.miit.gov.cn" rel="noopener" target="_blank" class="footer-icp">浙ICP备2026006453号-1</a>
+        </div>
+        <span data-i18n="footer_apple_note">Mac、macOS 与 Mac App Store 是 Apple Inc. 的注册商标。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./i18n.js"></script>
+</body>
+</html>
